@@ -417,7 +417,7 @@ export async function sortUsers(users, columnCategories, sort="") {
 		
 		// Compare string values
 		else if(typeof aValue == "string" && typeof bValue == "string") {
-			comparison = aValue.localeCompare(bValue)
+			comparison = aValue.localeCompare(bValue, undefined, {numeric: true})
 
 		// Compare numeric values
 		} else if(typeof aValue == "number" && typeof bValue == "number") {
