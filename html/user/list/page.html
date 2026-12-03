@@ -308,7 +308,7 @@
 						<td>
 							<% if(column.value) { %>
 								<% const value = column.value(user) || "" %>
-								<% if(value.includes("\n")) { %>
+								<% if(value.includes?.("\n")) { %>
 									<ul>
 										<% for(const entry of value.split("\n")) { %>
 											<li><%= entry %></li>
