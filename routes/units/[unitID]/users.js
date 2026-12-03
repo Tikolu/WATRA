@@ -130,7 +130,7 @@ export default async function({user, targetUnit}) {
 		sortable: true
 	})
 
-	// Insert org column
+	// Insert org column for units without org
 	if(!targetUnit.org) {
 		columnCategories[1].columns.push({
 			id: "org",
@@ -138,6 +138,42 @@ export default async function({user, targetUnit}) {
 			value: u => Config.orgs[u.org]?.name,
 			sortable: true
 		})
+	}
+
+	// Insert unit membership columns
+	for(const unitTypeID in Config.units) {
+		const unitConfig = Config.units[unitTypeID]
+		// Skip unit types which cannot have upper units
+		if(unitConfig.maxUpperUnits === 0) continue
+		// Skip unit types of greater or equal rank
+		if(unitConfig.rank >= targetUnit.config.rank) continue
+		// Skip unit types with different department
+		if(targetUnit.config.department && unitConfig.department != targetUnit.config.department) continue
+		// Find existing columns of same rank and update name
+		const existingColumn = columnCategories[1].columns.find(c => c.id == `unit.${unitConfig.rank}`)
+		const configTypeName = unitConfig.name.short || unitConfig.name[targetUnit.org] || unitConfig.name.default
+		if(existingColumn) {
+			if(existingColumn.name.includes(configTypeName)) continue
+			existingColumn.name += ` / ${configTypeName}`
+		// Create new column
+		} else {
+			columnCategories[1].columns.push({
+				id: `unit.${unitConfig.rank}`,
+				name: configTypeName,
+				async process() {
+					for(const user of users) {
+						for await(const unit of user.listUnits(true)) {
+							user.$locals.unitMembership ||= {}
+							user.$locals.unitMembership[unit.config.rank] ||= []
+							if(user.$locals.unitMembership[unit.config.rank].includes(unit)) continue
+							user.$locals.unitMembership[unit.config.rank].push(unit)
+						}
+					}
+				},
+				value: u => u.$locals.unitMembership?.[unitConfig.rank]?.map(u => u.displayName).join("\n"),
+				sortable: true
+			})
+		}
 	}
 
 	// Load column values

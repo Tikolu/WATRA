@@ -307,7 +307,16 @@
 						<% if(!column.selected) continue %>
 						<td>
 							<% if(column.value) { %>
-								<%= column.value(user) || "" %>
+								<% const value = column.value(user) || "" %>
+								<% if(value.includes("\n")) { %>
+									<ul>
+										<% for(const entry of value.split("\n")) { %>
+											<li><%= entry %></li>
+										<% } %>
+									</ul>
+								<% } else { %>
+									<%= value %>
+								<% } %>
 							<% } else { %>
 								<%~ include(`columns/${column.template || column.id}`, {user, column}) %>
 							<% } %>
